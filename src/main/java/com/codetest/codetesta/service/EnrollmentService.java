@@ -4,6 +4,7 @@ import com.codetest.codetesta.domain.Enrollment;
 import com.codetest.codetesta.domain.EnrollmentStatus;
 import com.codetest.codetesta.domain.Lecture;
 import com.codetest.codetesta.domain.Waitlist;
+import com.codetest.codetesta.repository.ClassmateRepository; // ClassmateRepository import 추가
 import com.codetest.codetesta.repository.EnrollmentRepository;
 import com.codetest.codetesta.repository.LectureRepository;
 import com.codetest.codetesta.repository.WaitlistRepository;
@@ -25,9 +26,18 @@ public class EnrollmentService {
     private final EnrollmentRepository enrollmentRepository;
     private final LectureRepository lectureRepository;
     private final WaitlistRepository waitlistRepository;
+    private final ClassmateRepository classmateRepository; // ClassmateRepository 주입
+
+    // 학생 존재 여부 확인 메서드
+    private void validateClassmate(String classmateName) {
+        classmateRepository.findByName(classmateName)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 수강생입니다: " + classmateName));
+    }
 
     @Transactional
     public Object enroll(Long lectureId, String classmateName) {
+        validateClassmate(classmateName); // 학생 인증 추가
+
         Lecture lecture = lectureRepository.findById(lectureId)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 강의입니다."));
 
@@ -68,6 +78,8 @@ public class EnrollmentService {
         Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 신청 내역입니다."));
         
+        validateClassmate(enrollment.getClassmateName()); // 학생 인증 추가
+
         enrollment.confirm();
         enrollmentRepository.save(enrollment);
     }
@@ -76,6 +88,8 @@ public class EnrollmentService {
     public void cancelEnrollment(Long enrollmentId) {
         Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 신청 내역입니다."));
+
+        validateClassmate(enrollment.getClassmateName()); // 학생 인증 추가
 
         if (!enrollment.isCancellable()) {
             throw new IllegalStateException("취소 가능한 기간이 지났거나 이미 취소된 상태입니다.");
@@ -109,10 +123,12 @@ public class EnrollmentService {
     }
 
     public List<Enrollment> getMyEnrollments(String classmateName, int page, int size) {
+        validateClassmate(classmateName); // 학생 인증 추가
         return enrollmentRepository.findAllByClassmateName(classmateName, PageRequest.of(page, size));
     }
 
     public List<Enrollment> getLecturerClassmates(Long lectureId) {
+        // 이 메서드는 크리에이터 전용이므로 학생 인증을 건너뜁니다.
         return enrollmentRepository.findAllByLectureId(lectureId);
     }
 }
