@@ -1,7 +1,9 @@
 package com.codetest.codetesta.domain;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Table;
 
@@ -12,6 +14,8 @@ import java.time.LocalDate;
  */
 @Getter
 @Builder
+@NoArgsConstructor(access = lombok.AccessLevel.PROTECTED)
+@AllArgsConstructor
 @Table("LECTURES")
 public class Lecture {
     @Id
@@ -19,8 +23,9 @@ public class Lecture {
     private String title;
     private String description;
     private Long price;
-    private Integer capacity; // 최대 정원
-    private Integer currentEnrollment; // 현재 신청 인원
+    private int capacity;
+    @Builder.Default
+    private int currentEnrollment = 0; // 기본값 0으로 명시적 초기화
     private LocalDate startDate;
     private LocalDate endDate;
     private LectureStatus status;

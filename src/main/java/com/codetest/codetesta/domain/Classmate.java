@@ -1,7 +1,9 @@
 package com.codetest.codetesta.domain;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Table;
 
@@ -10,6 +12,8 @@ import org.springframework.data.relational.core.mapping.Table;
  */
 @Getter
 @Builder
+@NoArgsConstructor(access = lombok.AccessLevel.PROTECTED) // Jackson을 위한 기본 생성자 추가
+@AllArgsConstructor // @Builder와 함께 사용될 모든 필드 생성자 추가
 @Table("CLASSMATES")
 public class Classmate {
     @Id
